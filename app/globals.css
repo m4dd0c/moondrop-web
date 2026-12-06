@@ -15,6 +15,11 @@
   --accent-hover: #963E21;
   --border: #DED5CA;
   --border-dark: #332C26;
+
+  /* Emil Kowalski / Apple Design Engineering easing tokens */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @theme inline {
@@ -34,6 +39,12 @@
   --font-sans: var(--font-dm-sans), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+/* Mobile-native platform baseline */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -45,38 +56,83 @@ body {
   color: var(--text-primary);
   font-family: var(--font-sans);
   line-height: 1.6;
+  letter-spacing: 0;
   text-align: start;
   overflow-x: clip;
 }
 
-/* Fluid editorial display typography (max <= 2.5x min per WCAG 1.4.4) */
+/* Eliminate 300ms click delay and prevent accidental text selection on controls */
+button,
+a,
+[role="button"],
+[role="switch"] {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"],
+[role="switch"],
+.chip {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Optical sizing & size-specific tracking (Apple Typography) */
 .display-hero {
   font-family: var(--font-serif);
-  font-size: clamp(2.5rem, 1.5rem + 4.2vw, 4.75rem);
-  line-height: 1.03;
-  letter-spacing: -0.025em;
+  font-size: clamp(2.5rem, 1.45rem + 4.3vw, 4.85rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  font-optical-sizing: auto;
   text-wrap: balance;
 }
 
 .display-section {
   font-family: var(--font-serif);
   font-size: clamp(1.875rem, 1.3rem + 2.2vw, 3.125rem);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+  font-optical-sizing: auto;
   text-wrap: balance;
 }
 
 .display-sub {
   font-family: var(--font-serif);
   font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
-  line-height: 1.2;
+  line-height: 1.18;
   letter-spacing: -0.015em;
+  font-optical-sizing: auto;
   text-wrap: balance;
 }
 
 .prose-editorial p,
 .prose-editorial li {
   text-wrap: pretty;
+}
+
+/* Tactile press feedback on all interactive buttons/CTAs */
+.pressable {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.pressable:active {
+  transform: scale(0.97);
+}
+
+/* Pointer-gated hover zoom/lift (never sticks on touch devices) */
+.hover-zoom-image {
+  transition: transform 420ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .hover-zoom-image {
+    transform: scale(1.035);
+  }
 }
 
 /* Skip link */
@@ -104,9 +160,21 @@ body {
   outline-offset: 3px;
 }
 
-/* Responsive Site Navigation (single semantic <nav> with native Popover API) */
+/* Translucent Material Header (Apple Design §12) */
 .site-header {
-  --header-bg: color-mix(in oklab, var(--bg) 92%, transparent);
+  background-color: color-mix(in oklab, var(--bg) 78%, transparent);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 75%, transparent);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-header {
+    background-color: var(--bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 .header-inner > * {
@@ -117,24 +185,37 @@ body {
   anchor-name: --menu-button;
 }
 
+/* Origin-aware mobile navigation popover */
 .site-menu {
   position: fixed;
   inset: auto;
   inset-block-start: 4.75rem;
   inset-block-start: anchor(--menu-button bottom);
-  inset-inline-end: 1rem;
+  inset-inline-end: max(1rem, env(safe-area-inset-right, 1rem));
   inline-size: min(84dvw, 21rem);
   max-inline-size: calc(100dvw - 2rem);
   block-size: fit-content;
   max-block-size: calc(100dvh - 6rem);
   margin-block-start: 0.5rem;
-  overflow: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border-radius: 1.25rem;
   border: 1px solid var(--border);
-  background-color: var(--bg-elevated);
+  background-color: color-mix(in oklab, var(--bg-elevated) 92%, transparent);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
   padding: 0.75rem;
-  box-shadow: 0 20px 45px -15px rgba(31, 27, 22, 0.16);
+  box-shadow: 0 24px 48px -16px rgba(31, 27, 22, 0.18);
   color: var(--text-primary);
+  transform-origin: top right;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-menu {
+    background-color: var(--bg-elevated);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 @supports not selector(:popover-open) {
@@ -152,25 +233,41 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .site-menu[popover] {
     opacity: 0;
-    translate: 0 -0.35rem;
+    transform: scale(0.95) translateY(-4px);
     transition:
-      opacity 0.2s ease-out,
-      translate 0.2s ease-out,
-      display 0.2s ease-out,
-      overlay 0.2s ease-out;
+      opacity 150ms var(--ease-out),
+      transform 150ms var(--ease-out),
+      display 150ms var(--ease-out),
+      overlay 150ms var(--ease-out);
     transition-behavior: allow-discrete;
   }
 
   .site-menu[popover]:is(:popover-open, .\:popover-open) {
     opacity: 1;
-    translate: 0 0;
+    transform: scale(1) translateY(0);
+    transition-duration: 210ms;
   }
 
   @starting-style {
     .site-menu[popover]:is(:popover-open, .\:popover-open) {
       opacity: 0;
-      translate: 0 -0.35rem;
+      transform: scale(0.95) translateY(-4px);
     }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-menu[popover] {
+    opacity: 0;
+    transition:
+      opacity 160ms ease,
+      display 160ms ease,
+      overlay 160ms ease;
+    transition-behavior: allow-discrete;
+  }
+
+  .site-menu[popover]:is(:popover-open, .\:popover-open) {
+    opacity: 1;
   }
 }
 
@@ -203,9 +300,11 @@ body {
   border: 0;
   border-radius: 0;
   background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   box-shadow: none;
   opacity: 1;
-  translate: none;
+  transform: none;
 }
 
 .site-header.is-wide .site-menu::backdrop {
@@ -228,20 +327,92 @@ body {
   }
 }
 
-/* Subtle architectural editorial fade-in opt-in */
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes moodrop-fade-up {
-    from {
-      opacity: 0;
-      translate: 0 10px;
-    }
-    to {
-      opacity: 1;
-      translate: 0 0;
-    }
+/* Choreographed Hero Wave Entrance (one entrance per element, non-uniform delays) */
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--enter-y, 10px)) scale(var(--enter-scale, 1));
   }
+}
 
-  .animate-editorial-enter {
-    animation: moodrop-fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.hero-stagger-item {
+  animation: hero-enter var(--enter-duration, 560ms) var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+.hero-stagger-fade {
+  animation: hero-fade 400ms var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-stagger-item,
+  .hero-stagger-fade {
+    animation-name: hero-fade;
+    animation-duration: 200ms;
+    animation-timing-function: ease;
+    animation-delay: 0ms;
+  }
+}
+
+/* Scroll-triggered Marketing Section Reveals */
+.reveal-target {
+  transition:
+    opacity 500ms var(--ease-out),
+    transform 500ms var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-target[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.reveal-target[data-reveal="visible"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-target {
+    transition: opacity 200ms ease;
+    transition-delay: 0ms;
+  }
+  .reveal-target[data-reveal="hidden"] {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+/* Linear progress hairline for active wallpaper rotation timer */
+@keyframes moodrop-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.wallpaper-progress-bar {
+  transform-origin: left center;
+  animation: moodrop-progress 4200ms linear infinite;
+}
+
+.wallpaper-progress-bar[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wallpaper-progress-bar {
+    animation: none;
+    transform: scaleX(1);
+    opacity: 0.55;
   }
 }

@@ -67,7 +67,7 @@ export default function TermsPage() {
                 <li key={sec.id}>
                   <a
                     href={`#${sec.id}`}
-                    className="block rounded-lg px-2 py-1 text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
+                    className="pressable block rounded-lg px-2 py-1 text-muted hover:bg-surface-muted hover:text-foreground"
                   >
                     {sec.label}
                   </a>

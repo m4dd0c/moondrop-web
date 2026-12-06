@@ -8,6 +8,7 @@ import {
   MessageSquare,
   Trash2,
 } from "lucide-react";
+import { CopyEmailButton } from "@/components/CopyEmailButton";
 import { PINTEREST_DISCLAIMER, SITE_NAME, SUPPORT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -112,13 +113,16 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <a
-            href={`mailto:${SUPPORT_EMAIL}?subject=Moodrop%20Support`}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-dark px-6 py-2.5 text-sm font-medium text-[#FAF7F2] transition-colors hover:bg-foreground"
-          >
-            <Mail className="h-4 w-4 text-[#E5987E]" aria-hidden="true" />
-            <span>Email Support</span>
-          </a>
+          <div className="flex flex-wrap items-center gap-3">
+            <CopyEmailButton />
+            <a
+              href={`mailto:${SUPPORT_EMAIL}?subject=Moodrop%20Support`}
+              className="pressable inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-dark px-6 py-2.5 text-sm font-medium text-[#FAF7F2] hover:bg-foreground"
+            >
+              <Mail className="h-4 w-4 text-[#E5987E]" aria-hidden="true" />
+              <span>Email Support</span>
+            </a>
+          </div>
         </div>
       </header>
 
@@ -158,7 +162,7 @@ export default function ContactPage() {
                 <div className="mt-6 border-t border-border pt-4">
                   <a
                     href={mailtoHref}
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-accent-text underline underline-offset-4 transition-colors hover:text-accent-hover"
+                    className="pressable inline-flex items-center gap-1.5 text-sm font-medium text-accent-text underline underline-offset-4 hover:text-accent-hover"
                   >
                     <span>{topic.actionLabel}</span>
                     <span aria-hidden="true">&rarr;</span>

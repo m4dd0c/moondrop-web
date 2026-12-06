@@ -64,7 +64,6 @@ export function Navbar() {
       });
     };
 
-    // Initial measurement
     measure();
 
     const observer = new ResizeObserver(() => {
@@ -95,17 +94,14 @@ export function Navbar() {
   };
 
   return (
-    <header
-      ref={headerRef}
-      className="site-header sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur-md"
-    >
+    <header ref={headerRef} className="site-header sticky top-0 z-40">
       <div
         ref={innerRef}
         className="header-inner mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-3.5 sm:px-8"
       >
         <Link
           href="/"
-          className="inline-flex items-center gap-2.5 rounded-full py-1 pr-2 text-foreground transition-colors hover:text-accent-text"
+          className="pressable inline-flex items-center gap-2.5 rounded-full py-1 pr-2 text-foreground hover:text-accent-text"
         >
           <Image
             src="/logo.svg"
@@ -122,7 +118,7 @@ export function Navbar() {
 
         <nav className="site-nav flex items-center" aria-label="Primary">
           <button
-            className="menu-button inline-flex min-h-10 items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
+            className="menu-button pressable inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-muted"
             type="button"
             popoverTarget="site-menu"
             popoverTargetAction="toggle"
@@ -147,7 +143,7 @@ export function Navbar() {
                     href={item.href}
                     onClick={handleLinkClick}
                     aria-current={isCurrent ? "page" : undefined}
-                    className="nav-link block whitespace-nowrap rounded-full border border-transparent px-4 py-2 text-sm font-medium text-muted transition-colors hover:bg-surface-muted/70 hover:text-foreground"
+                    className="nav-link pressable block whitespace-nowrap rounded-full border border-transparent px-4 py-2 text-sm font-medium text-muted hover:bg-surface-muted/70 hover:text-foreground"
                   >
                     {item.label}
                   </Link>
